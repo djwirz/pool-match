@@ -2,19 +2,26 @@
 
 The match contract between a pool scoreboard and a tournament app. Pure TypeScript, no dependencies, MIT.
 
-> **Status:** scaffold. There is no match logic yet and nothing is published to npm. The first release comes later; see [docs/release.md](docs/release.md).
+> **Status:** version 1 of the contract is built and tested; nothing is published to npm yet. The first release comes later; see [docs/release.md](docs/release.md).
 
-## What it will be
+## What it is
 
-A small, versioned package that two apps agree on, so that a match played on a phone can be reported to, and read back by, a tournament system:
+A small, versioned package that two apps agree on, so that a match played on a phone can be reported to, and read back by, a tournament system. Ids and time come in as arguments, so the same events give the same state on a phone and on a server.
 
-- **Rack events** with client-made ids, idempotent by match and rack number. A correction is a `rackVoided` event, not an edit.
-- **`reduceMatch`**, a pure function from a match and its events to series state: race to N (first to N racks wins), a derived score, complete-at-race-to, and an optional break-order rule (alternate, winner breaks, loser breaks, or none).
-- **Provisional and confirmed** result states: the other player, or the director, confirms.
-- **A versioned payload** (`v: 1`) with migration notes.
-- **The match link** (`#m=`), so a clock can open a match with no backend.
+- **A match:** two players and a race length (race to N: the first to N racks wins), plus an optional `breakRule` that is carried as information only.
+- **Rack events** with client-made ids, idempotent by id and by rack number. `rackVoided` undoes the latest rack while the match is being played.
+- **`reduceMatch(setup, events)`**, a pure function to the state: a derived score, complete-at-race-to, and the events it rejected.
+- **One reporter, confirmed by the other player:** whoever sends the first rack reports; a complete match is provisional until the other player confirms it, and then final. No timers, no conflict state. A director fixing anything later lives in the tournament layer.
+- **Versioned payloads** (`v: 1`), checked by `parseMatchSetup` and `parseMatchEvent`, with migration rules in [docs/migrations.md](docs/migrations.md), and `contractFixtures` for consumers to run in their own CI.
 
-8-ball singles first; 9-ball later as a setting; no handicaps. Ids and time come in as arguments, so the same events give the same state on a phone and on a server.
+```ts
+import { reduceMatch } from '@djwirzz/pool-match';
+
+const { state, rejected } = reduceMatch(setup, events);
+// state.score, state.status ('inProgress' | 'provisional' | 'confirmed'), state.winner
+```
+
+8-ball singles first; 9-ball later as a setting; no handicaps.
 
 ## Where it sits
 
