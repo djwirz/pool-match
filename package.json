@@ -1,0 +1,60 @@
+{
+  "name": "@djwirzz/pool-match",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The match contract between a pool scoreboard and a tournament app: rack events, series state, race-to, break order and confirmation. Pure TypeScript, no dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p tsconfig.json",
+    "release": "pnpm build && changeset publish",
+    "changeset": "changeset"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/djwirz/pool-match.git"
+  },
+  "homepage": "https://github.com/djwirz/pool-match#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "pool",
+    "billiards",
+    "scoreboard",
+    "match"
+  ],
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "fast-check": "^5.0.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "5.1.2"
+  }
+}
