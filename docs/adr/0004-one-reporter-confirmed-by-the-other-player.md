@@ -23,7 +23,7 @@ Option 1, with the others left out of version 1.
 - Rejections are values (`{ ok: false, reason }`), never exceptions, so a replayed log never breaks a consumer.
 - Anything beyond this (reopening a match, fixing a wrong final rack, resolving a stuck confirmation) is a director override in the tournament layer.
 
-Two readings of the answers are mine and cheap to change before release: the reporter is claimed implicitly by the first rack (no separate claim event), and a void is restricted to the latest rack.
+Two readings of the answers, confirmed by Dan: the reporter is claimed implicitly by the first rack (no separate claim event), and a void is restricted to the latest rack.
 
 ## Why
 Each omitted piece is machinery for a case that, in a friend group, people settle at the table, and the director is the escape hatch for the rest. Fewer states mean a smaller contract, fewer ways for the clock and the tournament app to disagree, and nothing to migrate later: adding a state is a new version, removing one is a breaking change.
