@@ -138,6 +138,8 @@ describe('racks and voids', () => {
   it('refuses to void a rack that is not the latest, or does not exist', () => {
     expect(reasons([won(1, 'p1'), won(2, 'p1'), voided(1)])).toEqual(['noSuchRack']);
     expect(reasons([voided(1)])).toEqual(['noSuchRack']);
+    // Nothing recorded yet: a void for rack 0 must not slip through as a silent no-op.
+    expect(reasons([voided(0)])).toEqual(['noSuchRack']);
   });
 
   it('refuses a gap', () => {

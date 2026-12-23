@@ -31,6 +31,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      # The demo page imports the built package; this proves the copy still works.
+      - run: pnpm site
       # Shows what would ship: dist, the LICENSE, the README and package.json, nothing else.
       - run: npm pack --dry-run
 

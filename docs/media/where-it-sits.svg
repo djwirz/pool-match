@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <title id="t">Where pool-match sits among four projects</title>
+  <desc id="d">rack-clock, the phone scoreboard, depends on pool-match. rack-tournaments, the tournament app, depends on pool-match and on bracket-engine. pool-match and bracket-engine depend on nothing.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#1f5c3a"/>
+    </marker>
+  </defs>
+  <rect width="720" height="330" rx="14" fill="#f6f8f6"/>
+  <g fill="#ffffff" stroke="#1f5c3a" stroke-width="2">
+    <rect x="40" y="30" width="220" height="74" rx="10"/>
+    <rect x="460" y="30" width="220" height="74" rx="10"/>
+    <rect x="460" y="200" width="220" height="74" rx="10"/>
+  </g>
+  <rect x="40" y="200" width="220" height="74" rx="10" fill="#1f5c3a" stroke="#1f5c3a" stroke-width="2"/>
+  <g text-anchor="middle" fill="#14201a">
+    <text x="150" y="62" font-size="20" font-weight="700">rack-clock</text>
+    <text x="150" y="86" font-size="14">the phone scoreboard</text>
+    <text x="570" y="62" font-size="20" font-weight="700">rack-tournaments</text>
+    <text x="570" y="86" font-size="14">the tournament app</text>
+    <text x="570" y="232" font-size="20" font-weight="700">bracket-engine</text>
+    <text x="570" y="256" font-size="14">brackets and standings</text>
+  </g>
+  <g text-anchor="middle" fill="#ffffff">
+    <text x="150" y="232" font-size="20" font-weight="700">pool-match</text>
+    <text x="150" y="256" font-size="14">the match rules (this repo)</text>
+  </g>
+  <g stroke="#1f5c3a" stroke-width="2.5" fill="none" marker-end="url(#a)">
+    <path d="M150 104 V196"/>
+    <path d="M500 104 L262 204"/>
+    <path d="M570 104 V196"/>
+  </g>
+  <text x="360" y="312" text-anchor="middle" font-size="13" fill="#4a5a52">An arrow means "uses". The two packages use nothing, so each can change on its own.</text>
+</svg>

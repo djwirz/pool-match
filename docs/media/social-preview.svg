@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <rect width="1280" height="640" fill="#0f2a1c"/>
+  <rect x="40" y="40" width="1200" height="560" rx="28" fill="none" stroke="#2f6b4a" stroke-width="4"/>
+  <circle cx="1020" cy="320" r="150" fill="#1f5c3a"/>
+  <circle cx="1020" cy="320" r="70" fill="#f6f8f6"/>
+  <text x="1020" y="346" text-anchor="middle" font-size="80" font-weight="700" fill="#0f2a1c">8</text>
+  <text x="100" y="270" font-size="110" font-weight="700" fill="#f6f8f6">pool-match</text>
+  <text x="100" y="350" font-size="40" fill="#bfe3cd">The match rules a pool scoreboard</text>
+  <text x="100" y="402" font-size="40" fill="#bfe3cd">and a tournament app share.</text>
+  <text x="100" y="500" font-size="30" fill="#8fc3a5">race to N · one reporter · confirmed by the other player</text>
+  <text x="100" y="548" font-size="28" fill="#8fc3a5">Pure TypeScript · no dependencies · MIT</text>
+</svg>

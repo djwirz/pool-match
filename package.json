@@ -28,7 +28,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc -p tsconfig.json",
     "release": "pnpm build && changeset publish",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "site": "pnpm build && rm -rf site/pool-match && cp -r dist site/pool-match"
   },
   "repository": {
     "type": "git",

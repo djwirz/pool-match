@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>pool-match demo: keep score of a pool match</title>
+    <meta
+      name="description"
+      content="Click through a race-to-N pool match: racks, undo, and a result the other player confirms. It runs the real pool-match package in your browser."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>pool-match demo</h1>
+      <p class="lead">
+        Two people play a race to N: the first to win N racks wins the match. Someone keeps score on
+        their phone, and the other player has to agree before the result counts. Click through it
+        below. This page runs the real
+        <a href="https://github.com/djwirz/pool-match">pool-match</a> package, with nothing sent
+        anywhere.
+      </p>
+
+      <form id="setup" class="setup">
+        <label>Race to <input id="race" type="number" min="1" max="9" value="3" /></label>
+        <label>Player 1 <input id="name0" maxlength="3" value="AJ" autocomplete="off" /></label>
+        <label>Player 2 <input id="name1" maxlength="3" value="BK" autocomplete="off" /></label>
+        <button type="submit">Start a new match</button>
+      </form>
+
+      <section aria-labelledby="board-h">
+        <h2 id="board-h">The match</h2>
+        <p class="score" id="score" aria-hidden="true"></p>
+        <p id="status-badge" class="badge"></p>
+        <p id="summary" role="status" aria-live="polite"></p>
+        <p id="reporter" class="note"></p>
+      </section>
+
+      <section aria-labelledby="phone-h">
+        <h2 id="phone-h">Whose phone is this?</h2>
+        <p class="note">
+          Pick whose phone you are using, then press buttons. The first player to send a rack
+          becomes the one reporter for the match.
+        </p>
+        <fieldset class="phones">
+          <legend class="visually-hidden">Whose phone</legend>
+          <label><input type="radio" name="phone" value="0" checked /> <span id="p0"></span></label>
+          <label><input type="radio" name="phone" value="1" /> <span id="p1"></span></label>
+        </fieldset>
+        <div class="buttons">
+          <button type="button" id="win0"></button>
+          <button type="button" id="win1"></button>
+          <button type="button" id="undo">Undo the last rack</button>
+          <button type="button" id="confirm">Confirm the result</button>
+        </div>
+        <p id="refusal" class="refusal" role="alert"></p>
+      </section>
+
+      <section aria-labelledby="log-h">
+        <h2 id="log-h">What was sent</h2>
+        <p class="note">
+          Each button sends one small, versioned message (<code>v: 1</code>). The score is worked
+          out from these, never stored.
+        </p>
+        <pre id="events" tabindex="0" aria-label="The messages sent so far, as JSON"></pre>
+      </section>
+
+      <footer>
+        Made with Claude Code ·
+        <a href="https://github.com/djwirz/pool-match">Source and decisions</a> ·
+        <a href="https://www.npmjs.com/package/@djwirzz/pool-match">npm</a> · Initials are made up.
+      </footer>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
