@@ -9,4 +9,4 @@ Every payload carries `v`. The first version is **1**.
 - Before 1.0 of the package, consumers pin an exact version and update by a reviewed pull request.
 
 ## Versions
-- **1** (package 0.1.0, unreleased): `MatchSetup`, `rackWon`, `rackVoided`, `resultConfirmed`. No migrations yet.
+- **1** (package 0.1.0): `MatchSetup`, `rackWon`, `rackVoided`, `resultConfirmed`. No migrations yet.

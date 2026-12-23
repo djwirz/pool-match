@@ -2,7 +2,7 @@
 
 The match contract between a pool scoreboard and a tournament app. Pure TypeScript, no dependencies, MIT.
 
-> **Status:** version 1 of the contract is built and tested; nothing is published to npm yet. The first release comes later; see [docs/release.md](docs/release.md).
+> **Status:** version 1 of the contract is built and tested; `0.1.0` is on npm as [`@djwirzz/pool-match`](https://www.npmjs.com/package/@djwirzz/pool-match). How releases work: [docs/release.md](docs/release.md).
 
 ## What it is
 
@@ -33,6 +33,14 @@ Four repositories, dependencies one way:
 | rack-tournaments (the tournament app) | this package and bracket-engine |
 | bracket-engine | nothing |
 | **pool-match** (this) | nothing |
+
+## Install
+
+```bash
+pnpm add --save-exact @djwirzz/pool-match
+```
+
+Before 1.0 the contract may change between minor versions, so pin the exact version and update by a reviewed pull request. ESM only; no dependencies.
 
 ## Develop
 

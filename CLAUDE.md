@@ -3,7 +3,7 @@
 `@djwirzz/pool-match` is the match contract between the clock app (`rack-clock`) and the tournament app (`rack-tournaments`): rack events, series state (`reduceMatch`), race-to-N, an optional break rule (information only), provisional and confirmed result states, a versioned payload. Pure TypeScript, no dependencies. 8-ball singles only for now (9-ball later, as a setting; no handicaps). Use they/them for Dan.
 
 ## Status
-Version 1 of the contract is built (`reduceMatch`, `applyEvent`, parsers, `contractFixtures`) on top of the scaffold (checks, CI, ADRs 0001 to 0004, release plumbing). Not yet on npm: the first-release PR has removed `private` from `package.json`, and the first publish by hand (Dan's 2FA) is next (`docs/release.md`). Read `docs/spec.md` first.
+Version 1 of the contract is built (`reduceMatch`, `applyEvent`, parsers, `contractFixtures`) on top of the scaffold (checks, CI, ADRs 0001 to 0004, release plumbing). On npm as `0.1.0` (first publish by hand, trusted publisher registered); releases come from CI (`docs/release.md`). Read `docs/spec.md` first.
 
 **Checks:** `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
 
