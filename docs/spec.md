@@ -30,7 +30,7 @@ These were the open questions in the scaffold; each answer made the package simp
 6. A match link (`#m=`): not in version 1; a quick match is typed in on the clock.
 7. A rack after completion: rejected.
 
-Two small readings of those answers that I made, for Dan to correct if wrong: the reporter is claimed by sending the first rack (there is no separate "claim" event), and `rackVoided` undoes only the latest rack.
+Two small readings of those answers, confirmed by Dan: the reporter is claimed by sending the first rack (there is no separate "claim" event), and `rackVoided` undoes only the latest rack.
 
 ## 5. Tests
 Examples for each rule; fast-check properties (no input makes it throw or reach an impossible state; a duplicate delivery changes nothing; a rack won then voided leaves no trace; a confirmed match never changes; state survives JSON); contract fixtures, exported as `contractFixtures`, for consumers to run in their own CI.
