@@ -74,7 +74,7 @@ export function applyEvent(state: MatchState, event: MatchEvent): ApplyResult {
   const last = state.racks.length;
 
   if (event.type === 'rackVoided') {
-    if (event.rack !== last) return reject('noSuchRack');
+    if (last === 0 || event.rack !== last) return reject('noSuchRack');
     const next = withRacks(state, state.racks.slice(0, -1), event.id);
     return { ok: true, applied: true, state: next };
   }

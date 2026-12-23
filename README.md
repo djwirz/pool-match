@@ -1,38 +1,78 @@
 # pool-match
 
-The match contract between a pool scoreboard and a tournament app. Pure TypeScript, no dependencies, MIT.
+[![CI](https://github.com/djwirz/pool-match/actions/workflows/ci.yml/badge.svg)](https://github.com/djwirz/pool-match/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@djwirzz/pool-match)](https://www.npmjs.com/package/@djwirzz/pool-match)
+![dependencies: none](https://img.shields.io/badge/dependencies-none-1f5c3a)
+[![license: MIT](https://img.shields.io/badge/license-MIT-1f5c3a)](LICENSE)
 
-> **Status:** version 1 of the contract is built and tested; `0.1.0` is on npm as [`@djwirzz/pool-match`](https://www.npmjs.com/package/@djwirzz/pool-match). How releases work: [docs/release.md](docs/release.md).
+**Two people play a race to 5. Someone keeps score on their phone, and the other player has to agree who won before the result counts.** pool-match is the small set of rules for that, written once so the scoreboard app and the tournament app can never disagree about a match.
 
-## What it is
+**[Try it: click through a match in your browser](https://djwirz.github.io/pool-match/)** (it runs this package, nothing is sent anywhere).
 
-A small, versioned package that two apps agree on, so that a match played on a phone can be reported to, and read back by, a tournament system. Ids and time come in as arguments, so the same events give the same state on a phone and on a server.
+## Why it exists
 
-- **A match:** two players and a race length (race to N: the first to N racks wins), plus an optional `breakRule` that is carried as information only.
-- **Rack events** with client-made ids, idempotent by id and by rack number. `rackVoided` undoes the latest rack while the match is being played.
-- **`reduceMatch(setup, events)`**, a pure function to the state: a derived score, complete-at-race-to, and the events it rejected.
-- **One reporter, confirmed by the other player:** whoever sends the first rack reports; a complete match is provisional until the other player confirms it, and then final. No timers, no conflict state. A director fixing anything later lives in the tournament layer.
-- **Versioned payloads** (`v: 1`), checked by `parseMatchSetup` and `parseMatchEvent`, with migration rules in [docs/migrations.md](docs/migrations.md), and `contractFixtures` for consumers to run in their own CI.
+I'm building two apps for playing pool with friends: a [scoreboard you prop on the rail](https://github.com/djwirz/rack-clock) and, separately, an app that runs a tournament. Both need to answer the same questions: has someone won, who is allowed to report a rack, what happens when a rack is entered wrong, when does a result become final? If each app answered them its own way, a score on one phone would be a different score on the server. So the answers live here, in a small package with no dependencies that works the same on a phone, in a browser or on a server. There is a [friends' guide](https://djwirz.github.io/rack-clock/guide/) to the scoreboard if you want to see where this comes from.
+
+![rack-clock and rack-tournaments both use pool-match; rack-tournaments also uses bracket-engine; pool-match and bracket-engine use nothing](docs/media/where-it-sits.svg)
+
+## The rules, in plain words
+
+- A match is two players and a race length. **The first to win N racks wins.**
+- **One player reports.** Whoever sends the first rack is the reporter; the other player can't send racks. No arguments about whose phone is right.
+- **The other player confirms.** When someone reaches N the result is _provisional_ until the other player confirms it, and then it is final. There are no timers: unconfirmed means not closed, and the two of you sort it out in person.
+- **Undo** takes back the last rack while the match is still being played. Once it's decided, racks are refused; a wrong result is for a tournament director to fix, outside this package.
+- Sending the same message twice does nothing, so a phone that retries on a bad signal can't double-count a rack.
+
+## A worked example
 
 ```ts
 import { reduceMatch } from '@djwirzz/pool-match';
+import type { MatchEvent, MatchSetup } from '@djwirzz/pool-match';
 
-const { state, rejected } = reduceMatch(setup, events);
-// state.score, state.status ('inProgress' | 'provisional' | 'confirmed'), state.winner
+const setup: MatchSetup = {
+  v: 1,
+  id: 'm1',
+  raceTo: 3,
+  players: [
+    { id: 'aj', name: 'AJ' },
+    { id: 'bk', name: 'BK' },
+  ],
+};
+
+// You make the ids and the times; the package never does.
+const rack = (n: number, winner: string, by = 'aj'): MatchEvent => ({
+  v: 1,
+  type: 'rackWon',
+  id: `r${n}`,
+  matchId: 'm1',
+  by,
+  at: n * 1000,
+  rack: n,
+  winner,
+});
+
+const events = [rack(1, 'aj'), rack(2, 'bk'), rack(3, 'aj'), rack(4, 'aj')];
+const { state } = reduceMatch(setup, events);
+console.log(state.score, state.status, state.winner);
+// [ 3, 1 ] provisional aj
+
+const confirm: MatchEvent = {
+  v: 1,
+  type: 'resultConfirmed',
+  id: 'c1',
+  matchId: 'm1',
+  by: 'bk',
+  at: 9000,
+};
+console.log(reduceMatch(setup, [...events, confirm]).state.status);
+// confirmed
+
+// BK's phone can't report racks: AJ reported first.
+console.log(reduceMatch(setup, [rack(1, 'aj'), rack(2, 'bk', 'bk')]).rejected.map((r) => r.reason));
+// [ 'notReporter' ]
 ```
 
-8-ball singles first; 9-ball later as a setting; no handicaps.
-
-## Where it sits
-
-Four repositories, dependencies one way:
-
-| Repository | Depends on |
-|---|---|
-| [rack-clock](https://github.com/djwirz/rack-clock) (the clock) | this package |
-| rack-tournaments (the tournament app) | this package and bracket-engine |
-| bracket-engine | nothing |
-| **pool-match** (this) | nothing |
+The output shown is real, and it is checked: [`src/example.test.ts`](src/example.test.ts) runs this same example in CI.
 
 ## Install
 
@@ -40,16 +80,28 @@ Four repositories, dependencies one way:
 pnpm add --save-exact @djwirzz/pool-match
 ```
 
-Before 1.0 the contract may change between minor versions, so pin the exact version and update by a reviewed pull request. ESM only; no dependencies.
+Before 1.0 the contract may change between minor versions, so pin the exact version and update by a reviewed pull request. ESM only, no dependencies, and no DOM, clock or randomness inside, so the same events always give the same result.
+
+You get `reduceMatch` and `applyEvent` (the rules), `parseMatchSetup` and `parseMatchEvent` (checking messages that arrive from elsewhere), and `contractFixtures` (worked examples a consumer can run in its own tests). Every message carries a version number (`v: 1`); how versions change is in [docs/migrations.md](docs/migrations.md).
+
+## What it deliberately doesn't do
+
+No rule about who breaks (a `breakRule` can be carried along as information, and nothing reads it), no "two phones disagree" state, no timers, no disputes after confirmation, no tournament or bracket ideas, no handicaps. 8-ball singles only for now. Why each was left out, and what was decided instead, is in [docs/decisions.md](docs/decisions.md).
+
+## Learn more
+
+- [Decisions](docs/decisions.md): the choices behind it, in plain words, with the full [ADRs](docs/adr).
+- [Spec](docs/spec.md): the contract in detail.
+- [Releasing](docs/release.md): how a version gets to npm (no stored token).
+- Built in the open with Claude Code; every pull request says how.
 
 ## Develop
 
 ```bash
 pnpm install
 pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build
+pnpm site   # builds the package into site/ so you can open site/index.html from a local web server
 ```
-
-Decisions are in [docs/adr](docs/adr); the contract's spec, with its open questions, is [docs/spec.md](docs/spec.md). Instructions for Claude are in [CLAUDE.md](CLAUDE.md).
 
 ## Licence
 

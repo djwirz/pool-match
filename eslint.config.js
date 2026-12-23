@@ -3,7 +3,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist/', 'node_modules/', 'coverage/'] },
+  { ignores: ['dist/', 'node_modules/', 'coverage/', 'site/pool-match/'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
@@ -36,6 +36,11 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    // The demo page runs in a browser.
+    files: ['site/main.js'],
+    languageOptions: { globals: { ...globals.browser } },
   },
   { files: ['**/*.js'], ...tseslint.configs.disableTypeChecked },
 );
