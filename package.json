@@ -1,6 +1,6 @@
 {
   "name": "@djwirzz/pool-match",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The match contract between a pool scoreboard and a tournament app: rack events, series state, race-to, break order and confirmation. Pure TypeScript, no dependencies.",
   "license": "MIT",
   "type": "module",
