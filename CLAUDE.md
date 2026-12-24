@@ -3,7 +3,7 @@
 `@djwirzz/pool-match` is the match contract between the clock app (`rack-clock`) and the tournament app (`rack-tournaments`): rack events, series state (`reduceMatch`), race-to-N, an optional break rule (information only), provisional and confirmed result states, a versioned payload. Pure TypeScript, no dependencies. 8-ball singles only for now (9-ball later, as a setting; no handicaps). Use they/them for Dan.
 
 ## Status
-Version 1 of the contract is built (`reduceMatch`, `applyEvent`, parsers, `contractFixtures`) on top of the scaffold (checks, CI, ADRs 0001 to 0004, release plumbing). On npm as `0.1.0` (first publish by hand, trusted publisher registered); releases come from CI (`docs/release.md`). Read `docs/spec.md` first.
+Version 1 of the contract is built (`reduceMatch`, `applyEvent`, parsers, `contractFixtures`) on top of the scaffold (checks, CI, ADRs 0001 to 0005, release plumbing). On npm (latest `0.1.2`; `0.1.0` was published by hand, `0.1.1` and `0.1.2` came from CI with provenance); releases come from CI (`docs/release.md`). `rack-clock` uses it (exact pin); `rack-tournaments` does not yet. Read `docs/spec.md` first.
 
 **Checks:** `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
 
@@ -11,7 +11,7 @@ Version 1 of the contract is built (`reduceMatch`, `applyEvent`, parsers, `contr
 No break logic (`breakRule` is information only, nothing reads it), no conflict state, no timers or auto-close, no void or dispute after confirmation, no match link, nothing about texting. The director, who can edit anything, lives in the tournament layer, not in this package. If one of these seems needed, ask Dan; don't add it.
 
 ## Where this sits
-Four repos, dependencies one way: `rack-clock` depends only on this package; `rack-tournaments` depends on this and on `bracket-engine`; the two packages depend on nothing. This package must never need the clock, the tournament app or the bracket engine, and uses no tournament or bracket words: a match is two players, a race length, and racks.
+Four repos, dependencies one way: `rack-clock` depends only on this package; `rack-tournaments` depends on `bracket-engine` and is planned to depend on this (not yet); the two packages depend on nothing. This package must never need the clock, the tournament app or the bracket engine, and uses no tournament or bracket words: a match is two players, a race length, and racks.
 
 ## How we work
 - Pull requests only; never push to `main`. Merged PRs are the project's record.

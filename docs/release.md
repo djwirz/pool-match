@@ -2,7 +2,7 @@
 
 `@djwirzz/pool-match`. Decisions: [ADR 0003](adr/0003-releases-with-changesets-and-npm-trusted-publishing.md). No npm token is stored anywhere. Copied in spirit from parts-bin's `docs/release.md`, which also records what its first publish was like.
 
-**Status:** `0.1.0` is on npm (published by hand once) and the trusted publisher is registered for `djwirz/pool-match`, workflow `release.yml`. The registration expires unless a CI publish succeeds within two days of saving it, so the first CI release (`0.1.1`) is the proof; after that, everything comes from CI.
+**Status:** `0.1.0` was published by hand once and the trusted publisher is registered for `djwirz/pool-match`, workflow `release.yml`. `0.1.1` and `0.1.2` were published from CI, so the registration is proven and everything now comes from CI.
 
 ## Every release (after the first)
 1. A PR that changes the package adds a note: `pnpm changeset` (patch, minor or major, one line).

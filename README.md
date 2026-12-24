@@ -5,15 +5,17 @@
 ![dependencies: none](https://img.shields.io/badge/dependencies-none-1f5c3a)
 [![license: MIT](https://img.shields.io/badge/license-MIT-1f5c3a)](LICENSE)
 
-**Two people play a race to 5. Someone keeps score on their phone, and the other player has to agree who won before the result counts.** pool-match is the small set of rules for that, written once so the scoreboard app and the tournament app can never disagree about a match.
+**Two people play a race to 5. Someone keeps score on their phone, and the other player has to agree who won before the result counts.** pool-match is the small set of rules for that, written once so the scoreboard app and the tournament app can share one answer about a match.
 
 **[Try it: click through a match in your browser](https://djwirz.github.io/pool-match/)** (it runs this package, nothing is sent anywhere).
 
 ## Why it exists
 
-I'm building two apps for playing pool with friends: a [scoreboard you prop on the rail](https://github.com/djwirz/rack-clock) and, separately, an app that runs a tournament. Both need to answer the same questions: has someone won, who is allowed to report a rack, what happens when a rack is entered wrong, when does a result become final? If each app answered them its own way, a score on one phone would be a different score on the server. So the answers live here, in a small package with no dependencies that works the same on a phone, in a browser or on a server. There is a [friends' guide](https://djwirz.github.io/rack-clock/guide/) to the scoreboard if you want to see where this comes from.
+I'm building two apps for playing pool with friends: a [scoreboard you prop on the rail](https://github.com/djwirz/rack-clock) and, separately, an app that runs a tournament. Both need to answer the same questions: has someone won, who is allowed to report a rack, what happens when a rack is entered wrong, when does a result become final? If each app answered them its own way, a score on one phone could be a different score on the server. So the answers live here, in a small package with no dependencies that works the same on a phone, in a browser or on a server. There is a [friends' guide](https://djwirz.github.io/rack-clock/guide/) to the scoreboard if you want to see where this comes from.
 
-![rack-clock and rack-tournaments both use pool-match; rack-tournaments also uses bracket-engine; pool-match and bracket-engine use nothing](docs/media/where-it-sits.svg)
+![rack-clock uses pool-match today; rack-tournaments uses bracket-engine and plans to use pool-match (not yet); pool-match and bracket-engine use nothing](docs/media/where-it-sits.svg)
+
+Today only rack-clock uses this package (pinned to an exact version). rack-tournaments does not depend on it yet: it is planned for when that app reports results.
 
 ## The rules, in plain words
 
