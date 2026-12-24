@@ -7,6 +7,7 @@ import {
   type Player,
 } from './types.ts';
 
+/** The result of parsing input: the value, or a list of errors. */
 export type Parsed<T> =
   | { readonly ok: true; readonly value: T }
   | { readonly ok: false; readonly errors: readonly string[] };
@@ -36,6 +37,7 @@ function parsePlayer(u: unknown, where: string, errors: string[]): Player | null
   return { id: u['id'], name: u['name'] };
 }
 
+/** Checks untrusted input and returns it as a `MatchSetup`, or the errors found. */
 export function parseMatchSetup(input: unknown): Parsed<MatchSetup> {
   const errors: string[] = [];
   if (!isObject(input)) return { ok: false, errors: ['not an object'] };
@@ -64,6 +66,7 @@ export function parseMatchSetup(input: unknown): Parsed<MatchSetup> {
   return { ok: true, value: setup };
 }
 
+/** Checks untrusted input and returns it as a `MatchEvent`, or the errors found. */
 export function parseMatchEvent(input: unknown): Parsed<MatchEvent> {
   const errors: string[] = [];
   if (!isObject(input)) return { ok: false, errors: ['not an object'] };
