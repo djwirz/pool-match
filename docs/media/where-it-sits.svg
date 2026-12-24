@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
   <title id="t">Where pool-match sits among four projects</title>
-  <desc id="d">rack-clock, the phone scoreboard, depends on pool-match. rack-tournaments, the tournament app, depends on pool-match and on bracket-engine. pool-match and bracket-engine depend on nothing.</desc>
+  <desc id="d">rack-clock, the phone scoreboard, depends on pool-match. rack-tournaments, the tournament app, depends on bracket-engine, and plans to depend on pool-match (a dashed arrow; not yet). pool-match and bracket-engine depend on nothing.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0 0L10 5L0 10z" fill="#1f5c3a"/>
@@ -27,8 +27,9 @@
   </g>
   <g stroke="#1f5c3a" stroke-width="2.5" fill="none" marker-end="url(#a)">
     <path d="M150 104 V196"/>
-    <path d="M500 104 L262 204"/>
     <path d="M570 104 V196"/>
   </g>
-  <text x="360" y="312" text-anchor="middle" font-size="13" fill="#4a5a52">An arrow means "uses". The two packages use nothing, so each can change on its own.</text>
+  <path d="M500 104 L262 204" stroke="#1f5c3a" stroke-width="2.5" stroke-dasharray="7 5" fill="none" marker-end="url(#a)"/>
+  <text x="420" y="172" text-anchor="middle" font-size="14" fill="#4a5a52">planned</text>
+  <text x="360" y="312" text-anchor="middle" font-size="13" fill="#4a5a52">An arrow means "uses"; a dashed arrow means planned. The two packages use nothing, so each can change on its own.</text>
 </svg>
