@@ -48,6 +48,7 @@ const confirm = (n: number, by: string): MatchEvent => ({
   at: 1000 * n,
 });
 
+/** The contract fixtures for consumers to run in their own CI. */
 export const contractFixtures: readonly ContractFixture[] = [
   {
     name: 'a match in progress',

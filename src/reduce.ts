@@ -8,6 +8,7 @@ import type {
   Rejected,
 } from './types.ts';
 
+/** Returns the state of a match before any events. */
 export function initialState(setup: MatchSetup): MatchState {
   return {
     setup,
