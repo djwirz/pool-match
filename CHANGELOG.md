@@ -1,5 +1,11 @@
 # @djwirzz/pool-match
 
+## 0.1.3
+
+### Patch Changes
+
+- f31b181: `contractFixtures` now covers every reason an event can be refused. No rule or payload changes.
+
 ## 0.1.2
 
 ### Patch Changes
