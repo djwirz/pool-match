@@ -39,6 +39,16 @@ const won = (n: number, rack: number, winner: string, by = 'p1'): MatchEvent => 
   winner,
 });
 
+const voided = (n: number, rack: number): MatchEvent => ({
+  v: 1,
+  type: 'rackVoided',
+  id: `e${String(n)}`,
+  matchId: 'm1',
+  by: 'p1',
+  at: 1000 * n,
+  rack,
+});
+
 const confirm = (n: number, by: string): MatchEvent => ({
   v: 1,
   type: 'resultConfirmed',
@@ -108,6 +118,102 @@ export const contractFixtures: readonly ContractFixture[] = [
       winner: null,
       reporter: 'p1',
       rejected: ['notReporter'],
+    },
+  },
+  {
+    name: 'an event for another match is refused',
+    setup: setup(3),
+    events: [{ ...won(1, 1, 'p1'), matchId: 'm2' }],
+    expected: {
+      status: 'inProgress',
+      score: [0, 0],
+      winner: null,
+      reporter: null,
+      rejected: ['wrongMatch'],
+    },
+  },
+  {
+    name: 'an event from someone who is not playing is refused',
+    setup: setup(3),
+    events: [won(1, 1, 'p1', 'p3')],
+    expected: {
+      status: 'inProgress',
+      score: [0, 0],
+      winner: null,
+      reporter: null,
+      rejected: ['notAPlayer'],
+    },
+  },
+  {
+    name: 'a winner who is not playing is refused',
+    setup: setup(3),
+    events: [won(1, 1, 'p3')],
+    expected: {
+      status: 'inProgress',
+      score: [0, 0],
+      winner: null,
+      reporter: null,
+      rejected: ['invalidWinner'],
+    },
+  },
+  {
+    name: 'a rack that skips ahead is refused',
+    setup: setup(3),
+    events: [won(1, 1, 'p1'), won(2, 3, 'p1')],
+    expected: {
+      status: 'inProgress',
+      score: [1, 0],
+      winner: null,
+      reporter: 'p1',
+      rejected: ['outOfOrder'],
+    },
+  },
+  {
+    name: 'a different winner for a recorded rack is refused',
+    setup: setup(3),
+    events: [won(1, 1, 'p1'), won(2, 1, 'p2')],
+    expected: {
+      status: 'inProgress',
+      score: [1, 0],
+      winner: null,
+      reporter: 'p1',
+      rejected: ['rackTaken'],
+    },
+  },
+  {
+    name: 'only the latest rack can be voided',
+    setup: setup(3),
+    events: [won(1, 1, 'p1'), won(2, 2, 'p2'), voided(3, 1)],
+    expected: {
+      status: 'inProgress',
+      score: [1, 1],
+      winner: null,
+      reporter: 'p1',
+      rejected: ['noSuchRack'],
+    },
+  },
+  {
+    name: 'a confirmation before the race is won is refused',
+    setup: setup(3),
+    events: [won(1, 1, 'p1'), confirm(2, 'p2')],
+    expected: {
+      status: 'inProgress',
+      score: [1, 0],
+      winner: null,
+      reporter: 'p1',
+      rejected: ['notComplete'],
+    },
+  },
+  {
+    name: 'a second confirmation is refused',
+    setup: setup(1),
+    events: [won(1, 1, 'p1'), confirm(2, 'p2'), confirm(3, 'p2')],
+    expected: {
+      status: 'confirmed',
+      score: [1, 0],
+      winner: 'p1',
+      reporter: 'p1',
+      rejected: ['alreadyConfirmed'],
     },
   },
 ];
