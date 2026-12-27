@@ -2,7 +2,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { applyEvent, initialState, reduceMatch } from './reduce.ts';
 import type { MatchEvent, MatchSetup } from './types.ts';
-import { parseMatchEvent, parseMatchSetup } from './validate.ts';
+import { parseMatchEvent, parseMatchSetup, type Parsed } from './validate.ts';
 
 const ids = ['p1', 'p2', 'zed'] as const;
 
@@ -69,6 +69,138 @@ function build(
     if (r.ok) state = r.state;
   });
   return events;
+}
+
+// Untrusted input for the two parsers.
+
+/** Values near the edges of what the parsers accept, mixed with any JSON value. */
+const fieldArb: fc.Arbitrary<unknown> = fc.oneof(
+  fc.jsonValue(),
+  fc.constantFrom<unknown[]>(
+    undefined,
+    0,
+    1,
+    -1,
+    1.5,
+    Number.MAX_SAFE_INTEGER + 1,
+    '',
+    ' ',
+    'p1',
+    'p2',
+    'x'.repeat(100),
+    'x'.repeat(101),
+    'rackWon',
+    'rackVoided',
+    'resultConfirmed',
+    'none',
+  ),
+);
+
+const validEventArb = eventArb.filter((e) => !('rack' in e) || e.rack >= 1);
+
+type Path = readonly (string | number)[];
+
+/** A copy of `value` with the field at `path` set to `to`; an object field set to undefined is removed. */
+function damage(value: unknown, [key, ...rest]: Path, to: unknown): unknown {
+  if (key === undefined) return to;
+  if (Array.isArray(value)) {
+    return (value as unknown[]).map((item, i) => (i === key ? damage(item, rest, to) : item));
+  }
+  const o = value as Readonly<Record<string, unknown>>;
+  const next = damage(o[key], rest, to);
+  const others = Object.entries(o).filter(([k]) => k !== key);
+  return Object.fromEntries(next === undefined ? others : [...others, [key, next]]);
+}
+
+const damagedSetupArb: fc.Arbitrary<unknown> = fc
+  .tuple(
+    setupArb,
+    fc.constantFrom<Path[]>(
+      ['v'],
+      ['id'],
+      ['players'],
+      ['players', 0],
+      ['players', 1],
+      ['players', 0, 'id'],
+      ['players', 0, 'name'],
+      ['players', 1, 'id'],
+      ['players', 1, 'name'],
+      ['raceTo'],
+      ['breakRule'],
+    ),
+    fieldArb,
+  )
+  .map(([setup, path, to]) => damage(setup, path, to));
+
+const damagedEventArb: fc.Arbitrary<unknown> = fc
+  .tuple(
+    validEventArb,
+    fc.constantFrom('v', 'id', 'matchId', 'by', 'at', 'type', 'rack', 'winner'),
+    fieldArb,
+  )
+  .map(([event, key, to]) => damage(event, [key], to));
+
+/** Any JSON value, a damaged setup, or the right field names holding any values. */
+const setupInputArb: fc.Arbitrary<unknown> = fc.oneof(
+  fc.jsonValue(),
+  damagedSetupArb,
+  fc.record(
+    {
+      v: fc.constant(1),
+      id: fieldArb,
+      players: fc.oneof(
+        fieldArb,
+        fc.array(
+          fc.oneof(fieldArb, fc.record({ id: fieldArb, name: fieldArb }, { requiredKeys: [] })),
+          { maxLength: 3 },
+        ),
+      ),
+      raceTo: fieldArb,
+      breakRule: fieldArb,
+    },
+    { requiredKeys: ['v'] },
+  ),
+);
+
+/** Any JSON value, a damaged event, or the right field names holding any values. */
+const eventInputArb: fc.Arbitrary<unknown> = fc.oneof(
+  fc.jsonValue(),
+  damagedEventArb,
+  fc.record(
+    {
+      v: fc.constant(1),
+      id: fieldArb,
+      matchId: fieldArb,
+      by: fieldArb,
+      at: fieldArb,
+      type: fieldArb,
+      rack: fieldArb,
+      winner: fieldArb,
+    },
+    { requiredKeys: ['v'] },
+  ),
+);
+
+/** The parser answers with a value or an error, and a second pass over a value changes nothing. */
+function expectStable<T>(parse: (input: unknown) => Parsed<T>, input: unknown): void {
+  const first = parse(input);
+  if (first.ok) {
+    expect(first.value).toBeDefined();
+    expect(parse(first.value)).toStrictEqual(first);
+  } else {
+    expect(first.errors.length).toBeGreaterThan(0);
+    for (const error of first.errors) expect(error).toMatch(/\S/);
+  }
+}
+
+/** A valid payload or any object, given a `v` that is not 1, or none at all. */
+function wrongVersionArb(valid: fc.Arbitrary<object>): fc.Arbitrary<unknown> {
+  return fc
+    .tuple(
+      fc.oneof(valid, fc.dictionary(fc.string(), fc.jsonValue())),
+      fieldArb.filter((v) => v !== 1),
+    )
+    .map(([payload, v]) => damage(payload, ['v'], v));
 }
 
 describe('properties', () => {
@@ -192,6 +324,40 @@ describe('properties', () => {
           expect(
             event.type === 'rackWon' || event.type === 'rackVoided' ? event.rack : 1,
           ).toBeLessThan(1);
+      }),
+    );
+  });
+
+  it('parseMatchSetup never throws, always answers, and is stable', async () => {
+    await fc.assert(
+      fc.property(setupInputArb, (input) => {
+        expectStable(parseMatchSetup, input);
+      }),
+      { numRuns: 1000 },
+    );
+  });
+
+  it('parseMatchEvent never throws, always answers, and is stable', async () => {
+    await fc.assert(
+      fc.property(eventInputArb, (input) => {
+        expectStable(parseMatchEvent, input);
+      }),
+      { numRuns: 1000 },
+    );
+  });
+
+  it('parseMatchSetup refuses any version but 1', async () => {
+    await fc.assert(
+      fc.property(wrongVersionArb(setupArb), (input) => {
+        expect(parseMatchSetup(input)).toEqual({ ok: false, errors: ['unsupportedVersion'] });
+      }),
+    );
+  });
+
+  it('parseMatchEvent refuses any version but 1', async () => {
+    await fc.assert(
+      fc.property(wrongVersionArb(validEventArb), (input) => {
+        expect(parseMatchEvent(input)).toEqual({ ok: false, errors: ['unsupportedVersion'] });
       }),
     );
   });
